@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>MonsterBet Casino</title>
+<style>
+body {
+  background: #0f172a;
+  color: white;
+  font-family: Arial;
+  text-align: center;
+}
+
+h1 { color: lime; }
+
+.balance {
+  margin: 15px;
+  font-size: 20px;
+}
+
+button {
+  padding: 8px 15px;
+  margin: 5px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.game-btn { background: #1e293b; color: white; }
+.action-btn { background: lime; color: black; }
+
+.game-box {
+  margin-top: 20px;
+  padding: 20px;
+  background: #1e293b;
+  border-radius: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🎰 MonsterBet Casino</h1>
+
+<div class="balance">Balance: $<span id="balance">0</span></div>
+
+<button class="action-btn" onclick="claimWelcome()">🎁 Claim Welcome Bonus</button>
+<br>
+<input id="bonusCode" placeholder="Enter Bonus Code">
+<button onclick="redeemBonus()">Redeem</button>
+
+<hr>
+
+<button class="game-btn" onclick="showGame('dice')">🎲 Dice</button>
+<button class="game-btn" onclick="showGame('flip')">🪙 Coin Flip</button>
+<button class="game-btn" onclick="showGame('rps')">✂ Rock Paper</button>
+<button class="game-btn" onclick="showGame('mines')">💣 Mines</button>
+
+<div class="game-box" id="gameArea"></div>
+
+<script>
+let balance = 0;
+let welcomeUsed = false;
+
+function updateBalance(){
+  document.getElementById("balance").innerText = balance.toFixed(2);
+}
+
+/* ---------------- WELCOME BONUS ---------------- */
+
+function claimWelcome(){
+  if(welcomeUsed){
+    alert("Welcome bonus already claimed!");
+    return;
+  }
+  alert("Use code: MONSTER5 to unlock up to $5!");
+}
+
+function redeemBonus(){
+  let code = document.getElementById("bonusCode").value;
+  
+  if(code === "MONSTER5" && !welcomeUsed){
+    let bonus = (Math.random()*3 + 2).toFixed(2);
+    balance += parseFloat(bonus);
+    welcomeUsed = true;
+    alert("Welcome Bonus Added: $" + bonus);
+  } else {
+    alert("Invalid or already used code.");
+  }
+  updateBalance();
+}
+
+/* ---------------- GAME SWITCH ---------------- */
+
+function showGame(game){
+  let area = document.getElementById("gameArea");
+
+  if(game === "dice"){
+    area.innerHTML = `
+    <h2>Dice</h2>
+    <button onclick="playDice()">Roll ($1)</button>
+    <p id="diceResult"></p>`;
+  }
+
+  if(game === "flip"){
+    area.innerHTML = `
+    <h2>Coin Flip</h2>
+    <button onclick="flipCoin()">Flip ($1)</button>
+    <p id="flipResult"></p>`;
+  }
+
+  if(game === "rps"){
+    area.innerHTML = `
+    <h2>Rock Paper Scissors</h2>
+    <button onclick="playRPS('rock')">Rock</button>
+    <button onclick="playRPS('paper')">Paper</button>
+    <button onclick="playRPS('scissor')">Scissor</button>
+    <p id="rpsResult"></p>`;
+  }
+
+  if(game === "mines"){
+    area.innerHTML = `
+    <h2>Mines</h2>
+    <button onclick="playMines()">Open Tile ($1)</button>
+    <p id="minesResult"></p>`;
+  }
+}
+
+/* ---------------- DICE ---------------- */
+
+function playDice(){
+  if(balance < 1){ alert("Not enough balance"); return; }
+  balance -= 1;
+
+  let roll = Math.floor(Math.random()*6)+1;
+  document.getElementById("diceResult").innerText = "You rolled: " + roll;
+
+  if(roll > 3){
+    balance += 2;
+    alert("You win $2!");
+  }
+
+  updateBalance();
+}
+
+/* ---------------- COIN FLIP ---------------- */
+
+function flipCoin(){
+  if(balance < 1){ alert("Not enough balance"); return; }
+  balance -= 1;
+
+  let result = Math.random() > 0.5 ? "Heads" : "Tails";
+  document.getElementById("flipResult").innerText = result;
+
+  if(result === "Heads"){
+    balance += 2;
+    alert("You win $2!");
+  }
+
+  updateBalance();
+}
+
+/* ---------------- RPS ---------------- */
+
+function playRPS(choice){
+  if(balance < 1){ alert("Not enough balance"); return; }
+  balance -= 1;
+
+  let options = ["rock","paper","scissor"];
+  let bot = options[Math.floor(Math.random()*3)];
+
+  if(choice === bot){
+    alert("Draw!");
+    balance += 1;
+  } else if(
+    (choice==="rock" && bot==="scissor") ||
+    (choice==="paper" && bot==="rock") ||
+    (choice==="scissor" && bot==="paper")
+  ){
+    alert("You win!");
+    balance += 2;
+  } else {
+    alert("You lose!");
+  }
+
+  updateBalance();
+}
+
+/* ---------------- MINES ---------------- */
+
+function playMines(){
+  if(balance < 1){ alert("Not enough balance"); return; }
+  balance -= 1;
+
+  let bomb = Math.random() > 0.7;
+
+  if(bomb){
+    document.getElementById("minesResult").innerText = "💣 Boom! You lost.";
+  } else {
+    document.getElementById("minesResult").innerText = "💎 Safe! You win $2.";
+    balance += 2;
+  }
+
+  updateBalance();
+}
+
+updateBalance();
+</script>
+
+</body>
+</html>
